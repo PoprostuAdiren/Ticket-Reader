@@ -1,0 +1,8 @@
+<resources>
+    <!--
+      Motyw okna aplikacji (tło, brak paska akcji). Właściwe kolory Material 3
+      dostarcza w czasie działania Compose przez MaterialTheme { } w MainActivity,
+      dzięki czemu nie potrzebujemy biblioteki widoków Material Components.
+    -->
+    <style name="Theme.TicketReader" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
