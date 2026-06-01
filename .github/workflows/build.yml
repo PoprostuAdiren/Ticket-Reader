@@ -1,0 +1,52 @@
+name: Build APK
+
+on:
+  push:
+    branches:
+      - claude/vigilant-hypatia-5sxCC
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write   # potrzebne do utworzenia/aktualizacji Release z plikiem APK
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-reader-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Ticket Reader (najnowszy build)
+          make_latest: true
+          files: app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            Najnowsza wersja aplikacji **Ticket Reader** (debug APK).
+
+            Pobierz plik `app-debug.apk` na telefon i zainstaluj
+            (zezwól na "Instalowanie nieznanych aplikacji", gdy telefon zapyta).
